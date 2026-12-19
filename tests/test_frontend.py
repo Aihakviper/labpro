@@ -21,3 +21,20 @@ def test_frontend_static_assets_are_served(client: TestClient) -> None:
     assert "renderDashboard" in js_response.text
     assert api_js_response.status_code == 200
     assert "apiRequest" in api_js_response.text
+
+
+def test_report_rows_escape_untrusted_text(client: TestClient) -> None:
+    js = client.get("/static/js/app.js").text
+    load_report_start = js.index("async function loadReport")
+    load_report_end = js.index("function reportTable")
+    load_report_js = js[load_report_start:load_report_end]
+
+    for field in (
+        "escapeHtml(item.book_title)",
+        "escapeHtml(item.member_name)",
+        "escapeHtml(item.membership_id)",
+        "escapeHtml(item.title)",
+        "escapeHtml(item.author)",
+        "escapeHtml(item.category)",
+    ):
+        assert field in load_report_js

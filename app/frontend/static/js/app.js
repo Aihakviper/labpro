@@ -589,23 +589,23 @@ async function loadReport(type) {
   if (type === "borrowed-books") {
     const report = await apiRequest("/reports/borrowed-books");
     output.innerHTML = `<section class="metric-grid">${metric("Total loans", report.total_loans)}${metric("Active", report.active_loans)}${metric("Returned", report.returned_loans)}</section>
-      ${reportTable(["Book", "Member", "Borrowed", "Due", "Status"], report.items.map((item) => [item.book_title, `${item.member_name}<small class="cell-subtitle d-block">${item.membership_id}</small>`, formatDate(item.borrowed_at), formatDate(item.due_at), statusBadge(item.status)]))}`;
+      ${reportTable(["Book", "Member", "Borrowed", "Due", "Status"], report.items.map((item) => [escapeHtml(item.book_title), `${escapeHtml(item.member_name)}<small class="cell-subtitle d-block">${escapeHtml(item.membership_id)}</small>`, formatDate(item.borrowed_at), formatDate(item.due_at), statusBadge(item.status)]))}`;
   } else if (type === "overdue-items") {
     const report = await apiRequest("/reports/overdue-items");
     output.innerHTML = `<section class="metric-grid">${metric("Overdue items", report.total_overdue)}</section>
-      ${reportTable(["Book", "Member", "Due", "Overdue"], report.items.map((item) => [item.book_title, item.member_name, formatDate(item.due_at), statusBadge(`${item.overdue_days} days`)]))}`;
+      ${reportTable(["Book", "Member", "Due", "Overdue"], report.items.map((item) => [escapeHtml(item.book_title), escapeHtml(item.member_name), formatDate(item.due_at), statusBadge(`${item.overdue_days} days`)]))}`;
   } else if (type === "member-activities") {
     const report = await apiRequest("/reports/member-activities");
     output.innerHTML = `<section class="metric-grid">${metric("Members", report.total_members)}${metric("Active members", report.active_members)}${metric("With active loans", report.members_with_active_loans)}</section>
-      ${reportTable(["Member", "Loans", "Active", "Reservations", "Outstanding fines"], report.items.map((item) => [`${item.member_name}<small class="cell-subtitle d-block">${item.membership_id}</small>`, item.total_loans, item.active_loans, item.total_reservations, formatMoney(item.outstanding_fines)]))}`;
+      ${reportTable(["Member", "Loans", "Active", "Reservations", "Outstanding fines"], report.items.map((item) => [`${escapeHtml(item.member_name)}<small class="cell-subtitle d-block">${escapeHtml(item.membership_id)}</small>`, escapeHtml(item.total_loans), escapeHtml(item.active_loans), escapeHtml(item.total_reservations), formatMoney(item.outstanding_fines)]))}`;
   } else if (type === "fines") {
     const report = await apiRequest("/reports/fines");
     output.innerHTML = `<section class="metric-grid">${metric("Assessed", formatMoney(report.total_assessed))}${metric("Paid", formatMoney(report.total_paid))}${metric("Outstanding", formatMoney(report.total_outstanding))}</section>
-      ${reportTable(["Member", "Assessed", "Paid", "Balance", "Status"], report.items.map((item) => [item.member_name, formatMoney(item.amount), formatMoney(item.amount_paid), formatMoney(item.outstanding_amount), statusBadge(item.status)]))}`;
+      ${reportTable(["Member", "Assessed", "Paid", "Balance", "Status"], report.items.map((item) => [escapeHtml(item.member_name), formatMoney(item.amount), formatMoney(item.amount_paid), formatMoney(item.outstanding_amount), statusBadge(item.status)]))}`;
   } else {
     const report = await apiRequest("/reports/inventory");
     output.innerHTML = `<section class="metric-grid">${metric("Titles", report.total_titles)}${metric("Total copies", report.total_copies)}${metric("Available", report.available_copies)}${metric("Borrowed", report.borrowed_copies)}</section>
-      ${reportTable(["Book", "Category", "Total", "Available", "Borrowed", "Status"], report.items.map((item) => [`${item.title}<small class="cell-subtitle d-block">${item.author}</small>`, item.category, item.total_copies, item.available_copies, item.borrowed_copies, statusBadge(item.is_available ? "available" : "unavailable")]))}`;
+      ${reportTable(["Book", "Category", "Total", "Available", "Borrowed", "Status"], report.items.map((item) => [`${escapeHtml(item.title)}<small class="cell-subtitle d-block">${escapeHtml(item.author)}</small>`, escapeHtml(item.category), escapeHtml(item.total_copies), escapeHtml(item.available_copies), escapeHtml(item.borrowed_copies), statusBadge(item.is_available ? "available" : "unavailable")]))}`;
   }
 }
 
